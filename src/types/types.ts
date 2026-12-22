@@ -1,8 +1,3 @@
-export enum LinkTypes {
-  Github = 'github',
-  Product = 'product'
-}
-
 export enum MarketCategories {
   Curve = 'Curve',
   Spread = 'Spread',
