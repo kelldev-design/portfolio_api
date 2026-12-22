@@ -174,9 +174,9 @@ are therefore **load-bearing, not temporary**:
 
 A refresh does **not** degrade the rest of the API. Measured under a forced full refresh —
 now the worst case rather than the routine one — twelve concurrent `portfolioItems` requests
+(a query since removed)
 returned 200 in 16-119ms against a ~40ms baseline: Prisma's query engine does the writes off the
-Node event loop, so readers are never blocked. The portfolio site, which is the only thing
-`kelldev.design` queries, is unaffected.
+Node event loop, so readers are never blocked.
 
 ## Migration from the old box
 
@@ -184,6 +184,13 @@ Completed 2026-09-03. The hand-built `t2.micro` (`i-0e1e29099d92822ef`, Ubuntu 2
 ran production from 2024 has been terminated. Its final root volume is preserved as
 snapshot `snap-00634a3d058b30547` — the only remaining copy of the original database.
 
-The new instance was seeded from [src/prisma/seed.ts](../src/prisma/seed.ts) rather than
+The new instance was seeded from `src/prisma/seed.ts` (since removed) rather than
 importing that database; the seed was verified field-by-field against production first.
-Keep it that way — if you change portfolio content, change it in the seed.
+
+## Projects
+
+The portfolio's projects are no longer here. They live in `src/lib/projects.json` in
+[kelldev-design-next](https://github.com/kelldev-design/kelldev-design-next), and migration
+`20261222000000_drop_portfolio_items` dropped their tables. This API serves the admin login,
+the room plan and the market data. The old sites, portfolio_site and portfolio_2, need the
+projects API and no longer work against it.

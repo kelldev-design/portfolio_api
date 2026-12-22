@@ -68,12 +68,13 @@ Done. `api.kelldev.design` is served by this instance; CloudFront distribution
 (`i-0e1e29099d92822ef`) has been terminated. Its final root volume survives as snapshot
 `snap-00634a3d058b30547`, the only remaining copy of the original database.
 
-The instance seeded itself from `src/prisma/seed.ts`, which had been verified
+The instance seeded itself from `src/prisma/seed.ts` (since removed with the projects),
+which had been verified
 field-by-field against the live database first, so the old database was never copied.
 Market rates data is not seeded — the FRED layer populates it on first use.
 
-To rebuild from scratch, the same path works: `terraform apply`, then confirm 21 portfolio
-items and 24 market series before pointing DNS anywhere.
+To rebuild from scratch, the same path works: `terraform apply`, then confirm that the
+market series load before pointing DNS anywhere.
 
 ## After it's up
 
