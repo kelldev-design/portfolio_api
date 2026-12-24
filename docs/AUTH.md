@@ -1,7 +1,8 @@
 # Admin authentication
 
 There is one admin account, used by the admin UI at `kelldev.design/admin` and the room
-planner at `kelldev.design/room-planner`. Queries are public except `roomPlan`. Every
+planner at `kelldev.design/room-planner`. Queries are public except `roomPlan`,
+`analytics` and `siteBreakdown`. Every
 mutation except `login` needs an admin token.
 
 ## How it works

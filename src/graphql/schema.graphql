@@ -60,11 +60,50 @@ type YieldCurve {
   comparisons: [YieldCurveComparison!]!
 }
 
+"""One hour (an ISO time) when `days` is 1, otherwise one day (YYYY-MM-DD)."""
+type AnalyticsPoint {
+  at: String!
+  pageViews: Int!
+  sessions: Int!
+}
+
+"""A site's visitors over the range asked for."""
+type SiteAnalytics {
+  id: ID!
+  domain: String!
+  pageViews: Int!
+  sessions: Int!
+  """Average page load in milliseconds, or null when none was recorded."""
+  loadTimeMs: Float
+  """Every hour or day in the range, oldest first, including the empty ones."""
+  points: [AnalyticsPoint!]!
+}
+
+type AnalyticsBreakdownRow {
+  name: String!
+  pageViews: Int!
+}
+
+"""The ten most common values of each, by page views."""
+type SiteBreakdown {
+  pages: [AnalyticsBreakdownRow!]!
+  countries: [AnalyticsBreakdownRow!]!
+  browsers: [AnalyticsBreakdownRow!]!
+  devices: [AnalyticsBreakdownRow!]!
+}
+
 type Query {
   marketSeries(ids: [String!], category: String, from: String, to: String): [MarketSeries!]!
   yieldCurve(date: String): YieldCurve!
   """The saved room plan, or null before one is saved. Admin only."""
   roomPlan: RoomPlan
+  """
+  Visitors to every site, for the last 1 (by hour), 7 or 30 (by day) days. Days are
+  counted in `timeZone`, an IANA name. Admin only.
+  """
+  analytics(days: Int!, timeZone: String!): [SiteAnalytics!]!
+  """One site's top pages, countries, browsers and devices, or null if its events are not kept. Admin only."""
+  siteBreakdown(id: ID!, days: Int!, timeZone: String!): SiteBreakdown
 }
 
 type Mutation {

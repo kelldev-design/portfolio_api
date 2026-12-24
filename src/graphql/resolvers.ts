@@ -1,4 +1,5 @@
 import { Resolvers } from '../types/generatedTypes'
+import { getAnalytics, getSiteBreakdown } from '../services/analytics'
 import { getMarketSeries, getYieldCurve } from '../services/marketData'
 import { checkAdminPassword, getAdminCredentials, requireAdmin, signAdminToken } from './auth'
 import { validateRoomPlanData } from './validation'
@@ -21,6 +22,16 @@ const resolvers: Resolvers = {
       const roomPlan = await context.prisma.roomPlan.findUnique({ where: { key: ROOM_PLAN_KEY } })
 
       return roomPlan && toRoomPlan(roomPlan)
+    },
+    analytics: (_parent, args, context) => {
+      requireAdmin(context)
+
+      return getAnalytics(args.days, args.timeZone)
+    },
+    siteBreakdown: (_parent, args, context) => {
+      requireAdmin(context)
+
+      return getSiteBreakdown(args.id, args.days, args.timeZone)
     }
   },
   Mutation: {
