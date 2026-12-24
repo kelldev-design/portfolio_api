@@ -16,6 +16,20 @@ export type Scalars = {
   Float: number;
 };
 
+export type AnalyticsBreakdownRow = {
+  __typename?: 'AnalyticsBreakdownRow';
+  name: Scalars['String'];
+  pageViews: Scalars['Int'];
+};
+
+/** One hour (an ISO time) when `days` is 1, otherwise one day (YYYY-MM-DD). */
+export type AnalyticsPoint = {
+  __typename?: 'AnalyticsPoint';
+  at: Scalars['String'];
+  pageViews: Scalars['Int'];
+  sessions: Scalars['Int'];
+};
+
 export type AuthResponse = {
   __typename?: 'AuthResponse';
   code: Scalars['Int'];
@@ -68,10 +82,23 @@ export type MutationSaveRoomPlanArgs = {
 
 export type Query = {
   __typename?: 'Query';
+  /**
+   * Visitors to every site, for the last 1 (by hour), 7 or 30 (by day) days. Days are
+   * counted in `timeZone`, an IANA name. Admin only.
+   */
+  analytics: Array<SiteAnalytics>;
   marketSeries: Array<MarketSeries>;
   /** The saved room plan, or null before one is saved. Admin only. */
   roomPlan?: Maybe<RoomPlan>;
+  /** One site's top pages, countries, browsers and devices, or null if its events are not kept. Admin only. */
+  siteBreakdown?: Maybe<SiteBreakdown>;
   yieldCurve: YieldCurve;
+};
+
+
+export type QueryAnalyticsArgs = {
+  days: Scalars['Int'];
+  timeZone: Scalars['String'];
 };
 
 
@@ -80,6 +107,13 @@ export type QueryMarketSeriesArgs = {
   from?: InputMaybe<Scalars['String']>;
   ids?: InputMaybe<Array<Scalars['String']>>;
   to?: InputMaybe<Scalars['String']>;
+};
+
+
+export type QuerySiteBreakdownArgs = {
+  days: Scalars['Int'];
+  id: Scalars['ID'];
+  timeZone: Scalars['String'];
 };
 
 
@@ -100,6 +134,28 @@ export type SaveRoomPlanResponse = {
   message: Scalars['String'];
   roomPlan?: Maybe<RoomPlan>;
   success: Scalars['Boolean'];
+};
+
+/** A site's visitors over the range asked for. */
+export type SiteAnalytics = {
+  __typename?: 'SiteAnalytics';
+  domain: Scalars['String'];
+  id: Scalars['ID'];
+  /** Average page load in milliseconds, or null when none was recorded. */
+  loadTimeMs?: Maybe<Scalars['Float']>;
+  pageViews: Scalars['Int'];
+  /** Every hour or day in the range, oldest first, including the empty ones. */
+  points: Array<AnalyticsPoint>;
+  sessions: Scalars['Int'];
+};
+
+/** The ten most common values of each, by page views. */
+export type SiteBreakdown = {
+  __typename?: 'SiteBreakdown';
+  browsers: Array<AnalyticsBreakdownRow>;
+  countries: Array<AnalyticsBreakdownRow>;
+  devices: Array<AnalyticsBreakdownRow>;
+  pages: Array<AnalyticsBreakdownRow>;
 };
 
 export type YieldCurve = {
@@ -195,9 +251,12 @@ export type DirectiveResolverFn<TResult = {}, TParent = {}, TContext = {}, TArgs
 
 /** Mapping between all available schema types and the resolvers types */
 export type ResolversTypes = ResolversObject<{
+  AnalyticsBreakdownRow: ResolverTypeWrapper<AnalyticsBreakdownRow>;
+  AnalyticsPoint: ResolverTypeWrapper<AnalyticsPoint>;
   AuthResponse: ResolverTypeWrapper<AuthResponse>;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']>;
   Float: ResolverTypeWrapper<Scalars['Float']>;
+  ID: ResolverTypeWrapper<Scalars['ID']>;
   Int: ResolverTypeWrapper<Scalars['Int']>;
   MarketObservation: ResolverTypeWrapper<MarketObservation>;
   MarketSeries: ResolverTypeWrapper<MarketSeriesResult>;
@@ -205,6 +264,8 @@ export type ResolversTypes = ResolversObject<{
   Query: ResolverTypeWrapper<{}>;
   RoomPlan: ResolverTypeWrapper<RoomPlan>;
   SaveRoomPlanResponse: ResolverTypeWrapper<SaveRoomPlanResponse>;
+  SiteAnalytics: ResolverTypeWrapper<SiteAnalytics>;
+  SiteBreakdown: ResolverTypeWrapper<SiteBreakdown>;
   String: ResolverTypeWrapper<Scalars['String']>;
   YieldCurve: ResolverTypeWrapper<YieldCurve>;
   YieldCurveComparison: ResolverTypeWrapper<YieldCurveComparison>;
@@ -213,9 +274,12 @@ export type ResolversTypes = ResolversObject<{
 
 /** Mapping between all available schema types and the resolvers parents */
 export type ResolversParentTypes = ResolversObject<{
+  AnalyticsBreakdownRow: AnalyticsBreakdownRow;
+  AnalyticsPoint: AnalyticsPoint;
   AuthResponse: AuthResponse;
   Boolean: Scalars['Boolean'];
   Float: Scalars['Float'];
+  ID: Scalars['ID'];
   Int: Scalars['Int'];
   MarketObservation: MarketObservation;
   MarketSeries: MarketSeriesResult;
@@ -223,10 +287,25 @@ export type ResolversParentTypes = ResolversObject<{
   Query: {};
   RoomPlan: RoomPlan;
   SaveRoomPlanResponse: SaveRoomPlanResponse;
+  SiteAnalytics: SiteAnalytics;
+  SiteBreakdown: SiteBreakdown;
   String: Scalars['String'];
   YieldCurve: YieldCurve;
   YieldCurveComparison: YieldCurveComparison;
   YieldCurvePoint: YieldCurvePoint;
+}>;
+
+export type AnalyticsBreakdownRowResolvers<ContextType = Context, ParentType extends ResolversParentTypes['AnalyticsBreakdownRow'] = ResolversParentTypes['AnalyticsBreakdownRow']> = ResolversObject<{
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  pageViews?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+}>;
+
+export type AnalyticsPointResolvers<ContextType = Context, ParentType extends ResolversParentTypes['AnalyticsPoint'] = ResolversParentTypes['AnalyticsPoint']> = ResolversObject<{
+  at?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  pageViews?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  sessions?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 }>;
 
 export type AuthResponseResolvers<ContextType = Context, ParentType extends ResolversParentTypes['AuthResponse'] = ResolversParentTypes['AuthResponse']> = ResolversObject<{
@@ -261,8 +340,10 @@ export type MutationResolvers<ContextType = Context, ParentType extends Resolver
 }>;
 
 export type QueryResolvers<ContextType = Context, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = ResolversObject<{
+  analytics?: Resolver<Array<ResolversTypes['SiteAnalytics']>, ParentType, ContextType, RequireFields<QueryAnalyticsArgs, 'days' | 'timeZone'>>;
   marketSeries?: Resolver<Array<ResolversTypes['MarketSeries']>, ParentType, ContextType, Partial<QueryMarketSeriesArgs>>;
   roomPlan?: Resolver<Maybe<ResolversTypes['RoomPlan']>, ParentType, ContextType>;
+  siteBreakdown?: Resolver<Maybe<ResolversTypes['SiteBreakdown']>, ParentType, ContextType, RequireFields<QuerySiteBreakdownArgs, 'days' | 'id' | 'timeZone'>>;
   yieldCurve?: Resolver<ResolversTypes['YieldCurve'], ParentType, ContextType, Partial<QueryYieldCurveArgs>>;
 }>;
 
@@ -277,6 +358,24 @@ export type SaveRoomPlanResponseResolvers<ContextType = Context, ParentType exte
   message?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   roomPlan?: Resolver<Maybe<ResolversTypes['RoomPlan']>, ParentType, ContextType>;
   success?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+}>;
+
+export type SiteAnalyticsResolvers<ContextType = Context, ParentType extends ResolversParentTypes['SiteAnalytics'] = ResolversParentTypes['SiteAnalytics']> = ResolversObject<{
+  domain?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  loadTimeMs?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  pageViews?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  points?: Resolver<Array<ResolversTypes['AnalyticsPoint']>, ParentType, ContextType>;
+  sessions?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+}>;
+
+export type SiteBreakdownResolvers<ContextType = Context, ParentType extends ResolversParentTypes['SiteBreakdown'] = ResolversParentTypes['SiteBreakdown']> = ResolversObject<{
+  browsers?: Resolver<Array<ResolversTypes['AnalyticsBreakdownRow']>, ParentType, ContextType>;
+  countries?: Resolver<Array<ResolversTypes['AnalyticsBreakdownRow']>, ParentType, ContextType>;
+  devices?: Resolver<Array<ResolversTypes['AnalyticsBreakdownRow']>, ParentType, ContextType>;
+  pages?: Resolver<Array<ResolversTypes['AnalyticsBreakdownRow']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 }>;
 
@@ -304,6 +403,8 @@ export type YieldCurvePointResolvers<ContextType = Context, ParentType extends R
 }>;
 
 export type Resolvers<ContextType = Context> = ResolversObject<{
+  AnalyticsBreakdownRow?: AnalyticsBreakdownRowResolvers<ContextType>;
+  AnalyticsPoint?: AnalyticsPointResolvers<ContextType>;
   AuthResponse?: AuthResponseResolvers<ContextType>;
   MarketObservation?: MarketObservationResolvers<ContextType>;
   MarketSeries?: MarketSeriesResolvers<ContextType>;
@@ -311,6 +412,8 @@ export type Resolvers<ContextType = Context> = ResolversObject<{
   Query?: QueryResolvers<ContextType>;
   RoomPlan?: RoomPlanResolvers<ContextType>;
   SaveRoomPlanResponse?: SaveRoomPlanResponseResolvers<ContextType>;
+  SiteAnalytics?: SiteAnalyticsResolvers<ContextType>;
+  SiteBreakdown?: SiteBreakdownResolvers<ContextType>;
   YieldCurve?: YieldCurveResolvers<ContextType>;
   YieldCurveComparison?: YieldCurveComparisonResolvers<ContextType>;
   YieldCurvePoint?: YieldCurvePointResolvers<ContextType>;

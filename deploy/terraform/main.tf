@@ -5,6 +5,8 @@ data "aws_ssm_parameter" "al2023" {
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64"
 }
 
+data "aws_caller_identity" "current" {}
+
 data "aws_vpc" "default" {
   default = true
 }
@@ -101,6 +103,31 @@ data "aws_iam_policy_document" "api" {
     sid       = "ReadSecrets"
     actions   = ["secretsmanager:GetSecretValue"]
     resources = [aws_secretsmanager_secret.app.arn]
+  }
+
+  # The admin's visitor analytics (src/services/analytics.ts). Read only.
+  statement {
+    sid       = "ReadAnalyticsMetrics"
+    actions   = ["cloudwatch:GetMetricData"]
+    resources = ["*"] # the action has no resource-level permissions
+  }
+
+  statement {
+    sid       = "ReadAnalyticsSites"
+    actions   = ["rum:ListAppMonitors", "rum:GetAppMonitor"]
+    resources = ["arn:aws:rum:${var.region}:${data.aws_caller_identity.current.account_id}:appmonitor/*"]
+  }
+
+  statement {
+    sid       = "QueryAnalyticsEvents"
+    actions   = ["logs:StartQuery"]
+    resources = ["arn:aws:logs:${var.region}:${data.aws_caller_identity.current.account_id}:log-group:/aws/vendedlogs/RUMService_*"]
+  }
+
+  statement {
+    sid       = "ReadAnalyticsQueryResults"
+    actions   = ["logs:GetQueryResults"]
+    resources = ["*"] # the action has no resource-level permissions
   }
 }
 
